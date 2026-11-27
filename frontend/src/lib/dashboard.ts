@@ -85,6 +85,26 @@ export function getDistanceValues(telemetry: Telemetry[], count = 30): number[] 
     .flatMap((point) => (point.valid && point.distCm !== null ? [point.distCm] : []));
 }
 
+export function getLeftDistanceValues(telemetry: Telemetry[], count = 30): number[] {
+  return telemetry
+    .slice(-count)
+    .flatMap((point) =>
+      point.leftValid && point.leftCm !== undefined && point.leftCm !== null
+        ? [point.leftCm]
+        : [],
+    );
+}
+
+export function getRightDistanceValues(telemetry: Telemetry[], count = 30): number[] {
+  return telemetry
+    .slice(-count)
+    .flatMap((point) =>
+      point.rightValid && point.rightCm !== undefined && point.rightCm !== null
+        ? [point.rightCm]
+        : [],
+    );
+}
+
 export function getRssiValues(telemetry: Telemetry[], count = 30): number[] {
   return telemetry
     .slice(-count)

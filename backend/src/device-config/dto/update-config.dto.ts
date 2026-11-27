@@ -1,4 +1,4 @@
-import { IsInt, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
 export class UpdateConfigDto {
   @IsInt()
@@ -20,4 +20,16 @@ export class UpdateConfigDto {
   @Min(80)
   @Max(180)
   manualMaxPwm!: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(255)
+  pwmLeft?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(255)
+  pwmRight?: number;
 }

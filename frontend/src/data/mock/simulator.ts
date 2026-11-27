@@ -18,7 +18,7 @@ import {
 } from './fixtures';
 
 type SimulationPhase = 'CRUISE' | 'STOP' | 'SCAN' | 'TURN';
-export type DriveDirection = 'F' | 'L' | 'R' | 'S';
+export type DriveDirection = 'F' | 'B' | 'L' | 'R' | 'S';
 
 export interface SimulationState {
   device: Device;
@@ -81,11 +81,16 @@ function createTelemetry(
   avoidCount: number,
   rssi: number,
 ): Telemetry {
+  const distCm = roundOne(clamp(distance, 10, 150));
   return {
     ts: now.toISOString(),
     mode,
-    distCm: roundOne(clamp(distance, 10, 150)),
+    distCm,
     valid: true,
+    leftCm: roundOne(clamp(distCm + 12, 10, 200)),
+    leftValid: true,
+    rightCm: roundOne(clamp(distCm + 8, 10, 200)),
+    rightValid: true,
     state,
     pwm,
     avoidCount,
@@ -534,7 +539,7 @@ export function applyDrive(
     };
   }
 
-  const nextState: DeviceState = direction === 'F' ? 'MAJU' : 'BELOK';
+  const nextState: DeviceState = direction === 'F' || direction === 'B' ? 'MAJU' : 'BELOK';
   const latest = createTelemetry(
     now,
     state.device.mode,

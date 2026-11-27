@@ -29,14 +29,16 @@ Perubahan file ini wajib dilakukan SEBELUM mengubah kode firmware atau backend.
 
 ### telemetry
 ```json
-{"seq":1042,"ts":1730700000,"mode":"AUTO","dist_cm":38.5,"valid":true,"state":"MAJU","pwm":180,"avoid_count":7,"rssi":-61}
+{"seq":1042,"ts":1730700000,"mode":"AUTO","dist_cm":38.5,"valid":true,"left_cm":42.0,"left_valid":true,"right_cm":null,"right_valid":false,"state":"MAJU","pwm":180,"pwm_left":195,"pwm_right":230,"avoid_count":7,"rssi":-61}
 ```
 - `seq`: integer naik, reset saat boot.
 - `ts`: epoch detik UTC (NTP). Jika NTP belum sinkron kirim `0`; BE memakai waktu terima.
 - `mode`: `AUTO | MANUAL`.
 - `dist_cm`: float 2 s.d. 400, atau `null` jika `valid=false`.
+- `left_cm` / `right_cm`: float 2 s.d. 400 atau `null`; validitas masing-masing ditentukan oleh `left_valid` / `right_valid`.
 - `state`: `STOP | MAJU | PINDAI | BELOK` (`PINDAI` hanya di AUTO).
 - `pwm`: integer 0 s.d. 255 (perintah PWM, bukan kecepatan terukur).
+- `pwm_left` / `pwm_right`: integer 0 s.d. 255 (perintah PWM per sisi, bukan putaran terukur).
 - `avoid_count`: integer ≥ 0 (hanya bertambah di AUTO).
 - `rssi`: integer negatif (dBm).
 - Frekuensi: maksimum 1 pesan/detik, ditambah 1 pesan segera saat `state` atau `mode` berubah.

@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useStartCommand } from '@/hooks/use-dashboard-data';
+import { isMockDataEnabled, useStartCommand } from '@/hooks/use-dashboard-data';
 import { modeStyle } from '@/lib/status-style';
 import type { Device } from '@/types/api';
 
@@ -18,7 +18,7 @@ export function QuickCommandPanel({ device }: QuickCommandPanelProps) {
 
   const handleStart = () => {
     startCommand.mutate(undefined, {
-      onSuccess: () => toast('Perintah START dikirim (demo)'),
+      onSuccess: () => toast(`Perintah START dikirim${isMockDataEnabled ? ' (demo)' : ''}`),
       onError: (error) => toast(error.message),
     });
   };

@@ -85,7 +85,7 @@ class RealtimeClient {
     }
   }
 
-  sendDrive(dir: 'F' | 'L' | 'R' | 'S', spd: number): void {
+  sendDrive(dir: 'F' | 'B' | 'L' | 'R' | 'S', spd: number): void {
     if (!this.socket?.connected) return;
     this.socket.emit('drive', {
       deviceId: this.activeDeviceId,

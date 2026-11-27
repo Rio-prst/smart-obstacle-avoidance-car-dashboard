@@ -28,6 +28,10 @@ export interface Telemetry {
   mode: DeviceMode;
   distCm: number | null;
   valid: boolean;
+  leftCm?: number | null;
+  leftValid?: boolean;
+  rightCm?: number | null;
+  rightValid?: boolean;
   state: DeviceState;
   pwm: number;
   avoidCount: number;
@@ -49,6 +53,8 @@ export interface DeviceConfig {
   resumeCm: number;
   maxPwm: number;
   manualMaxPwm: number;
+  pwmLeft?: number;
+  pwmRight?: number;
   updatedAt: string;
 }
 

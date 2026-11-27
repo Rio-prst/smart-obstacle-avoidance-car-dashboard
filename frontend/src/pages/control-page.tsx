@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, Hand, LogOut, Play, Square, WifiOff } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Hand, LogOut, Play, Square, WifiOff } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -20,8 +20,9 @@ import {
   useReleaseControl,
   useSetMode,
 } from '@/hooks/use-control-data';
-import { useStartCommand, useStopCommand } from '@/hooks/use-dashboard-data';
+import { isMockDataEnabled, useStartCommand, useStopCommand } from '@/hooks/use-dashboard-data';
 import type { DriveDirection } from '@/data/mock/simulator';
+import { realtimeClient } from '@/lib/realtime-client';
 import { formatCm, formatDataAge, formatDateTime, formatMs, formatNumber } from '@/lib/format';
 import {
   commandStatusStyle,
@@ -71,7 +72,24 @@ export function ControlPage() {
   };
 
   useEffect(() => {
-    return () => clearHold(false);
+    if (isMockDataEnabled) {
+      return () => clearHold(false);
+    }
+
+    const unsubscribe = realtimeClient.subscribe((event, payload) => {
+      if (event === 'drive.rejected') {
+        const reason =
+          typeof payload === 'object' && payload !== null && 'reason' in payload
+            ? String((payload as { reason?: unknown }).reason ?? 'UNKNOWN')
+            : 'UNKNOWN';
+        toast.error(`Kendali manual ditolak: ${reason}`);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      clearHold(false);
+    };
   }, []);
 
   if (isLoading) {
@@ -113,9 +131,11 @@ export function ControlPage() {
         ? 'Perangkat harus STOP sebelum START.'
         : null;
 
+  const suffix = isMockDataEnabled ? ' (demo)' : '';
+
   const handleStart = () => {
     startCommand.mutate(undefined, {
-      onSuccess: () => toast('Perintah START dikirim (demo)'),
+      onSuccess: () => toast(`Perintah START dikirim${suffix}`),
       onError: (mutationError) => toast(mutationError.message),
     });
   };
@@ -123,7 +143,7 @@ export function ControlPage() {
   const handleModeChange = (value: string) => {
     const next = value as DeviceMode;
     setMode.mutate(next, {
-      onSuccess: () => toast(`Mode ${next} aktif (demo)`),
+      onSuccess: () => toast(`Mode ${next} aktif${suffix}`),
       onError: (mutationError) => toast(mutationError.message),
     });
   };
@@ -143,7 +163,7 @@ export function ControlPage() {
   const handleStop = () => {
     clearHold(false);
     stopCommand.mutate(undefined, {
-      onSuccess: () => toast('Perintah STOP dikirim (demo)'),
+      onSuccess: () => toast(`Perintah STOP dikirim${suffix}`),
       onError: (mutationError) => toast(mutationError.message),
     });
   };
@@ -287,7 +307,7 @@ export function ControlPage() {
                 <Button
                   onClick={() =>
                     acquire.mutate(undefined, {
-                      onSuccess: () => toast('Kendali manual diambil (demo)'),
+                      onSuccess: () => toast(`Kendali manual diambil${suffix}`),
                       onError: (mutationError) => toast(mutationError.message),
                     })
                   }
@@ -311,7 +331,7 @@ export function ControlPage() {
                   variant="outline"
                   onClick={() =>
                     release.mutate(undefined, {
-                      onSuccess: () => toast('Kendali manual dilepas (demo)'),
+                      onSuccess: () => toast(`Kendali manual dilepas${suffix}`),
                       onError: (mutationError) => toast(mutationError.message),
                     })
                   }
@@ -324,7 +344,7 @@ export function ControlPage() {
             )}
 
             <div className="grid gap-5 lg:grid-cols-[220px_1fr]">
-              <div className="mx-auto grid w-[208px] grid-cols-3 grid-rows-[64px_64px] gap-2">
+              <div className="mx-auto grid w-[208px] grid-cols-3 grid-rows-[64px_64px_64px] gap-2">
                 <span />
                 <Button
                   variant="outline"
@@ -371,6 +391,20 @@ export function ControlPage() {
                 >
                   <ArrowRight className="size-5" strokeWidth={1.75} />
                 </Button>
+                <span />
+                <Button
+                  variant="outline"
+                  className="h-16"
+                  aria-label="Mundur"
+                  disabled={!canDrive}
+                  onPointerDown={() => beginHold('B')}
+                  onPointerUp={() => clearHold(true)}
+                  onPointerLeave={() => clearHold(true)}
+                  onPointerCancel={() => clearHold(true)}
+                >
+                  <ArrowDown className="size-5" strokeWidth={1.75} />
+                </Button>
+                <span />
               </div>
 
               <div className="space-y-4">
@@ -401,14 +435,24 @@ export function ControlPage() {
                     value={<Badge className={state.className}>{state.label}</Badge>}
                   />
                   <Stat label="PWM aktif" value={`${formatNumber(latest.pwm)} PWM`} />
+                  <Stat
+                    label="Jarak Kiri"
+                    value={formatCm(latest.leftCm ?? null, Boolean(latest.leftValid))}
+                  />
+                  <Stat
+                    label="Jarak Kanan"
+                    value={formatCm(latest.rightCm ?? null, Boolean(latest.rightValid))}
+                  />
                 </div>
 
                 <Alert variant="warning">
                   <Hand className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
                   <div>
-                    <AlertTitle>Batas simulasi</AlertTitle>
+                    <AlertTitle>{isMockDataEnabled ? 'Batas simulasi' : 'Perhatian keselamatan'}</AlertTitle>
                     <AlertDescription>
-                      Kendali manual hanya simulasi. STOP perangkat tetap membutuhkan switch fisik.
+                      {isMockDataEnabled
+                        ? 'Kendali manual hanya simulasi. STOP perangkat tetap membutuhkan switch fisik.'
+                        : 'Kendali manual mengirim perintah realtime ke perangkat. STOP perangkat tetap membutuhkan switch fisik.'}
                     </AlertDescription>
                   </div>
                 </Alert>
@@ -420,7 +464,9 @@ export function ControlPage() {
         <Card>
           <CardHeader>
             <CardTitle>Perintah Terakhir</CardTitle>
-            <CardDescription>10 perintah terbaru dari simulator.</CardDescription>
+            <CardDescription>
+              {isMockDataEnabled ? '10 perintah terbaru dari simulator.' : '10 perintah terbaru perangkat.'}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {commands.length === 0 ? (

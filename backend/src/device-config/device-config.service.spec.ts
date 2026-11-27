@@ -12,6 +12,8 @@ function configRow(overrides: Record<string, unknown> = {}): Record<string, unkn
     resumeCm: 30,
     maxPwm: 200,
     manualMaxPwm: 150,
+    pwmLeft: 195,
+    pwmRight: 235,
     updatedAt: new Date('2026-11-11T08:00:00Z'),
     ...overrides,
   };
@@ -65,6 +67,8 @@ describe('DeviceConfigService', () => {
         resumeCm: 30,
         maxPwm: 200,
         manualMaxPwm: 150,
+        pwmLeft: 195,
+        pwmRight: 235,
         updatedAt: '2026-11-11T08:00:00.000Z',
       });
 
@@ -116,12 +120,12 @@ describe('DeviceConfigService', () => {
       });
       expect(mqttPublish).toHaveBeenCalledWith(
         'car/car01/config',
-        { ver: 2, stopCm: 30, resumeCm: 35, maxPwm: 220, manualMaxPwm: 160 },
+        { ver: 2, stopCm: 30, resumeCm: 35, maxPwm: 220, manualMaxPwm: 160, pwmLeft: 195, pwmRight: 235 },
         { qos: 1, retain: true },
       );
       expect(emitterSpy).toHaveBeenCalledWith('app.config.updated', {
         deviceId: 'car01',
-        config: { ver: 2, stopCm: 30, resumeCm: 35, maxPwm: 220, manualMaxPwm: 160 },
+        config: { ver: 2, stopCm: 30, resumeCm: 35, maxPwm: 220, manualMaxPwm: 160, pwmLeft: 195, pwmRight: 235 },
       });
       expect(result.updatedAt).toBe('2026-11-11T08:01:00.000Z');
     });

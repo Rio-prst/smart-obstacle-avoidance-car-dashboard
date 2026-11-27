@@ -28,6 +28,7 @@ vi.mock('@/hooks/use-control-data', () => ({
 }));
 
 vi.mock('@/hooks/use-dashboard-data', () => ({
+  isMockDataEnabled: true,
   useStartCommand: () => ({ mutate: mocks.start, isPending: mocks.startPending }),
   useStopCommand: () => ({ mutate: mocks.stop, isPending: mocks.stopPending }),
 }));
@@ -87,7 +88,7 @@ describe('ControlPage commands', () => {
     expect(start).toBeEnabled();
     fireEvent.click(start);
     expect(mocks.start).toHaveBeenCalledWith(undefined, expect.any(Object));
-    expect(screen.queryByRole('button', { name: /mundur/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mundur' })).toBeDisabled();
   });
 
   it.each([

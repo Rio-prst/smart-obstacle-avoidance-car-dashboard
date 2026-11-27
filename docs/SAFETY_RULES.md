@@ -7,7 +7,9 @@ Dashboard dan cloud adalah lapisan tambahan. Keselamatan mobil ditentukan oleh f
 2. `STOP` selalu berprioritas atas perintah lain, di mode apa pun.
 3. STOP dari cloud BUKAN penghentian darurat (bisa terlambat atau gagal). Penghentian darurat = switch daya fisik
    dan tombol STOP fisik. UI harus menuliskan ini.
-4. Tidak ada gerak mundur (AUTO maupun MANUAL) karena tidak ada sensor belakang.
+4. Gerak mundur hanya diizinkan di mode AUTO sebagai bagian manuver menghindar, dibatasi timer (650 ms)
+   dan PWM terbatas. Tidak ada sensor belakang, jadi operator wajib memastikan area belakang aman.
+   Mode MANUAL tidak memiliki gerak mundur.
 
 ## Aturan firmware (umum)
 - Boot ulang selalu kembali ke mode AUTO, state STOP, driver STBY LOW, menunggu perintah baru.

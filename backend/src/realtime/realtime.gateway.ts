@@ -185,12 +185,18 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
   @OnEvent(MQTT_EVENTS.telemetry)
   broadcastTelemetry(event: TelemetryReceivedEvent): void {
+    const leftValid = event.payload.left_valid ?? false;
+    const rightValid = event.payload.right_valid ?? false;
     this.server.to(roomFor(event.deviceId)).emit('telemetry', {
       deviceId: event.deviceId,
       ts: toTelemetryTimestamp(event.payload, event.receivedAt),
       mode: event.payload.mode,
       distCm: event.payload.valid ? event.payload.dist_cm : null,
       valid: event.payload.valid,
+      leftCm: leftValid ? (event.payload.left_cm ?? null) : null,
+      leftValid,
+      rightCm: rightValid ? (event.payload.right_cm ?? null) : null,
+      rightValid,
       state: event.payload.state,
       pwm: event.payload.pwm,
       avoidCount: event.payload.avoid_count,

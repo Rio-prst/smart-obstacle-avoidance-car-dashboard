@@ -48,6 +48,10 @@ model Telemetry {
   mode       String
   distCm     Float?   @map("dist_cm") @db.Real
   valid      Boolean
+  leftCm     Float?   @map("left_cm") @db.Real
+  leftValid  Boolean  @default(false) @map("left_valid")
+  rightCm    Float?   @map("right_cm") @db.Real
+  rightValid Boolean  @default(false) @map("right_valid")
   state      String
   pwm        Int      @db.SmallInt
   avoidCount Int      @map("avoid_count")
@@ -99,6 +103,8 @@ model DeviceConfig {
   resumeCm     Int      @default(30) @map("resume_cm")
   maxPwm       Int      @default(200) @map("max_pwm")
   manualMaxPwm Int      @default(150) @map("manual_max_pwm")
+  pwmLeft      Int      @default(195) @map("pwm_left")
+  pwmRight     Int      @default(235) @map("pwm_right")
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   device       Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
 

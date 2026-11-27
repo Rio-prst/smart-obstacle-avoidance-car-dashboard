@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const DRIVE_DIRS = ['F', 'L', 'R', 'S'] as const;
+export const DRIVE_DIRS = ['F', 'B', 'L', 'R', 'S'] as const;
 export type DriveDir = (typeof DRIVE_DIRS)[number];
 
 export const DRIVE_REJECTION_REASONS = [

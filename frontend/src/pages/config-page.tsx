@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDeviceConfig, useUpdateConfig } from '@/hooks/use-config-data';
+import { isMockDataEnabled } from '@/hooks/use-dashboard-data';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import type { DeviceConfig } from '@/types/api';
 
@@ -36,6 +37,16 @@ const configSchema = z
       .int('Gunakan bilangan bulat.')
       .min(80, 'PWM manual minimal 80.')
       .max(180, 'PWM manual maksimal 180.'),
+    pwmLeft: z.coerce
+      .number({ invalid_type_error: 'PWM roda kiri harus berupa angka.' })
+      .int('Gunakan bilangan bulat.')
+      .min(0, 'PWM roda kiri minimal 0.')
+      .max(255, 'PWM roda kiri maksimal 255.'),
+    pwmRight: z.coerce
+      .number({ invalid_type_error: 'PWM roda kanan harus berupa angka.' })
+      .int('Gunakan bilangan bulat.')
+      .min(0, 'PWM roda kanan minimal 0.')
+      .max(255, 'PWM roda kanan maksimal 255.'),
   })
   .superRefine((values, ctx) => {
     if (values.resumeCm < values.stopCm + 3) {
@@ -62,6 +73,8 @@ function configToValues(config: DeviceConfig): ConfigFormValues {
     resumeCm: config.resumeCm,
     maxPwm: config.maxPwm,
     manualMaxPwm: config.manualMaxPwm,
+    pwmLeft: config.pwmLeft ?? 195,
+    pwmRight: config.pwmRight ?? 235,
   };
 }
 
@@ -80,6 +93,8 @@ export function ConfigPage() {
       resumeCm: 30,
       maxPwm: 200,
       manualMaxPwm: 150,
+      pwmLeft: 195,
+      pwmRight: 235,
     },
   });
 
@@ -92,7 +107,7 @@ export function ConfigPage() {
   const onSubmit = (values: ConfigFormValues) => {
     updateConfig.mutate(values, {
       onSuccess: (updated) => {
-        toast(`Konfigurasi v${updated.ver} disimpan (demo).`);
+        toast(`Konfigurasi v${updated.ver} disimpan${isMockDataEnabled ? ' (demo)' : ''}.`);
         reset(configToValues(updated));
       },
       onError: (error) => toast(error.message),
@@ -165,6 +180,28 @@ export function ConfigPage() {
                   <p className="text-xs text-danger-text">{errors.manualMaxPwm.message}</p>
                 ) : null}
               </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="pwm-left">PWM Roda Kiri (Maju)</Label>
+                <Input id="pwm-left" type="number" min={0} max={255} {...register('pwmLeft')} />
+                <p className="text-xs text-muted-foreground">
+                  Default V4: 195 PWM (berlaku untuk AUTO &amp; MANUAL).
+                </p>
+                {errors.pwmLeft ? (
+                  <p className="text-xs text-danger-text">{errors.pwmLeft.message}</p>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="pwm-right">PWM Roda Kanan (Maju)</Label>
+                <Input id="pwm-right" type="number" min={0} max={255} {...register('pwmRight')} />
+                <p className="text-xs text-muted-foreground">
+                  Default V4: 235 PWM (berlaku untuk AUTO &amp; MANUAL).
+                </p>
+                {errors.pwmRight ? (
+                  <p className="text-xs text-danger-text">{errors.pwmRight.message}</p>
+                ) : null}
+              </div>
             </div>
 
             {updateConfig.isError ? (
@@ -206,6 +243,14 @@ export function ConfigPage() {
             <div className="flex items-center justify-between rounded-control bg-surface-muted px-3 py-2">
               <span className="text-muted-foreground">PWM manual maksimum</span>
               <span className="font-medium">{formatNumber(config.data.manualMaxPwm)}</span>
+            </div>
+            <div className="flex items-center justify-between rounded-control bg-surface-muted px-3 py-2">
+              <span className="text-muted-foreground">PWM roda kiri</span>
+              <span className="font-medium">{formatNumber(config.data.pwmLeft ?? 195)}</span>
+            </div>
+            <div className="flex items-center justify-between rounded-control bg-surface-muted px-3 py-2">
+              <span className="text-muted-foreground">PWM roda kanan</span>
+              <span className="font-medium">{formatNumber(config.data.pwmRight ?? 235)}</span>
             </div>
           </CardContent>
         </Card>

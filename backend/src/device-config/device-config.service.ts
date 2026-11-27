@@ -13,6 +13,8 @@ export interface DeviceConfigItem {
   resumeCm: number;
   maxPwm: number;
   manualMaxPwm: number;
+  pwmLeft: number;
+  pwmRight: number;
   updatedAt: string;
 }
 
@@ -22,6 +24,8 @@ interface DeviceConfigRow {
   resumeCm: number;
   maxPwm: number;
   manualMaxPwm: number;
+  pwmLeft: number;
+  pwmRight: number;
   updatedAt: Date;
 }
 
@@ -31,6 +35,8 @@ const configSelect = {
   resumeCm: true,
   maxPwm: true,
   manualMaxPwm: true,
+  pwmLeft: true,
+  pwmRight: true,
   updatedAt: true,
 } as const;
 
@@ -69,6 +75,8 @@ export class DeviceConfigService {
         resumeCm: body.resumeCm,
         maxPwm: body.maxPwm,
         manualMaxPwm: body.manualMaxPwm,
+        ...(body.pwmLeft !== undefined ? { pwmLeft: body.pwmLeft } : {}),
+        ...(body.pwmRight !== undefined ? { pwmRight: body.pwmRight } : {}),
       },
       select: configSelect,
     });
@@ -110,6 +118,8 @@ export class DeviceConfigService {
       resumeCm: row.resumeCm,
       maxPwm: row.maxPwm,
       manualMaxPwm: row.manualMaxPwm,
+      pwmLeft: row.pwmLeft,
+      pwmRight: row.pwmRight,
     };
   }
 

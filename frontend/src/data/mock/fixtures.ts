@@ -24,6 +24,8 @@ export const mockConfig: DeviceConfig = {
   resumeCm: 30,
   maxPwm: 200,
   manualMaxPwm: 150,
+  pwmLeft: 195,
+  pwmRight: 235,
   updatedAt: '2026-11-04T07:30:00.000Z',
 };
 

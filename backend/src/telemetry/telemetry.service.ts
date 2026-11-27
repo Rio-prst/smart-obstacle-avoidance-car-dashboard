@@ -14,6 +14,10 @@ export interface TelemetryItem {
   mode: 'AUTO' | 'MANUAL';
   distCm: number | null;
   valid: boolean;
+  leftCm?: number | null;
+  leftValid?: boolean;
+  rightCm?: number | null;
+  rightValid?: boolean;
   state: 'STOP' | 'MAJU' | 'PINDAI' | 'BELOK';
   pwm: number;
   avoidCount: number;
@@ -100,6 +104,10 @@ export class TelemetryService {
           mode: event.payload.mode,
           distCm: event.payload.dist_cm,
           valid: event.payload.valid,
+          leftCm: event.payload.left_cm ?? null,
+          leftValid: event.payload.left_valid ?? false,
+          rightCm: event.payload.right_cm ?? null,
+          rightValid: event.payload.right_valid ?? false,
           state: event.payload.state,
           pwm: event.payload.pwm,
           avoidCount: event.payload.avoid_count,
@@ -261,16 +269,26 @@ export class TelemetryService {
     mode: string;
     distCm: number | null;
     valid: boolean;
+    leftCm?: number | null;
+    leftValid?: boolean;
+    rightCm?: number | null;
+    rightValid?: boolean;
     state: string;
     pwm: number;
     avoidCount: number;
     rssi: number | null;
   }): TelemetryItem {
+    const leftValid = row.leftValid ?? false;
+    const rightValid = row.rightValid ?? false;
     return {
       ts: row.ts.toISOString(),
       mode: row.mode as TelemetryItem['mode'],
       distCm: row.valid ? row.distCm : null,
       valid: row.valid,
+      leftCm: leftValid ? (row.leftCm ?? null) : null,
+      leftValid,
+      rightCm: rightValid ? (row.rightCm ?? null) : null,
+      rightValid,
       state: row.state as TelemetryItem['state'],
       pwm: row.pwm,
       avoidCount: row.avoidCount,

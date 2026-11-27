@@ -16,6 +16,8 @@ import {
   buildAvoidanceBuckets,
   buildChartPoints,
   getDistanceValues,
+  getLeftDistanceValues,
+  getRightDistanceValues,
   getRssiValues,
   type ChartRange,
 } from '@/lib/dashboard';
@@ -71,6 +73,14 @@ export function DashboardPage() {
     () => (data ? getDistanceValues(data.telemetry) : []),
     [data],
   );
+  const leftDistanceValues = useMemo(
+    () => (data ? getLeftDistanceValues(data.telemetry) : []),
+    [data],
+  );
+  const rightDistanceValues = useMemo(
+    () => (data ? getRightDistanceValues(data.telemetry) : []),
+    [data],
+  );
   const rssiValues = useMemo(
     () => (data ? getRssiValues(data.telemetry) : []),
     [data],
@@ -105,6 +115,8 @@ export function DashboardPage() {
   const stale = dataAgeSeconds > 5;
   const connection = connectionStatusStyle(device.online, stale);
   const validity = dataValidityStyle(latest.valid);
+  const leftValidity = dataValidityStyle(Boolean(latest.leftValid));
+  const rightValidity = dataValidityStyle(Boolean(latest.rightValid));
   const mode = modeStyle(device.mode);
 
   return (
@@ -143,7 +155,7 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <KpiCard
             title="Jarak Depan"
             value={formatCm(latest.distCm, latest.valid)}
@@ -153,6 +165,28 @@ export function DashboardPage() {
             visual={<Sparkline values={distanceValues} />}
             footerLabel="Lihat riwayat"
             footerTo="/history"
+          />
+
+          <KpiCard
+            title="Jarak Kiri"
+            value={formatCm(latest.leftCm ?? null, Boolean(latest.leftValid))}
+            valueClassName={!latest.leftValid ? 'text-2xl text-warning-text' : undefined}
+            subtitle={formatDataAge(dataAgeSeconds)}
+            chip={<Badge className={leftValidity.className}>{leftValidity.label}</Badge>}
+            visual={<Sparkline values={leftDistanceValues} />}
+            footerLabel="Lihat kendali"
+            footerTo="/control"
+          />
+
+          <KpiCard
+            title="Jarak Kanan"
+            value={formatCm(latest.rightCm ?? null, Boolean(latest.rightValid))}
+            valueClassName={!latest.rightValid ? 'text-2xl text-warning-text' : undefined}
+            subtitle={formatDataAge(dataAgeSeconds)}
+            chip={<Badge className={rightValidity.className}>{rightValidity.label}</Badge>}
+            visual={<Sparkline values={rightDistanceValues} />}
+            footerLabel="Lihat kendali"
+            footerTo="/control"
           />
 
           <KpiCard

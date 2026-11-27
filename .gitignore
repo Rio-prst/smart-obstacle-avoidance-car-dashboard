@@ -21,8 +21,12 @@ logs/
 backend/prisma/*.db
 backend/prisma/*.db-journal
 
-# Firmware secrets
+# Firmware secrets & PlatformIO
 firmware/secrets.h
+firmware/include/secrets.h
+firmware/arduino/**/secrets.h
+.pio/
+firmware/.pio/
 
 # OS / editor
 .DS_Store
